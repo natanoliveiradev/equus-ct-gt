@@ -429,3 +429,17 @@ textarea.field{height:auto;padding:12px;min-height:90px;resize:vertical;line-hei
 .topic-head:first-child{margin-top:0}
 .topic-head em{margin-left:auto;font-style:normal;background:var(--pale);padding:1px 8px;border-radius:10px;color:var(--ink);font-weight:700}
 .topic-head svg{width:15px;height:15px}
+.time-actions{display:flex;gap:6px;margin-top:8px}
+/* IMPORTACAO INTELIGENTE */
+.imp-steps{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.imp-step{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.imp-step b{width:18px;height:18px;border-radius:50%;background:var(--pale);color:var(--muted);display:grid;place-items:center;font-size:10px;font-weight:700}
+.imp-step.active b{background:var(--green);color:#fff}
+.imp-drop{border:2px dashed var(--border);border-radius:14px;padding:30px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted)}
+.imp-drop svg{width:34px;height:34px;color:var(--green)}
+.imp-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.imp-proc{text-align:center;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.imp-spin{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:impspin 1s linear infinite}
+@keyframes impspin{to{transform:rotate(360deg)}}
+.import-banner{display:flex;align-items:center;gap:8px;background:#fff7e6;border:1px solid #f0d9a8;color:#7a5a1e;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12.5px}
+.import-banner svg{flex:0 0 auto;width:18px;height:18px}
