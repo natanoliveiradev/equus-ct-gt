@@ -20,6 +20,7 @@ jobs:
       - name: Exportar banco de dados
         env:
           PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PGSSLMODE: require
         run: |
           pg_dump \
             --host="${{ secrets.SUPABASE_DB_HOST }}" \
@@ -27,7 +28,6 @@ jobs:
             --username="${{ secrets.SUPABASE_DB_USER }}" \
             --dbname=postgres \
             --no-password \
-            --sslmode=require \
             --format=custom \
             --file=backup.dump
           echo "Dump criado: $(du -sh backup.dump | cut -f1)"
