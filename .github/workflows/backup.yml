@@ -1,0 +1,65 @@
+name: Backup diário do banco de dados
+
+on:
+  schedule:
+    - cron: '0 3 * * *'   # 3h UTC = meia-noite BRT
+  workflow_dispatch:        # permite disparar manualmente pelo GitHub
+
+jobs:
+  backup:
+    name: pg_dump → Backblaze B2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Instalar ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client gnupg
+          curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Exportar banco de dados
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          pg_dump \
+            --host="${{ secrets.SUPABASE_DB_HOST }}" \
+            --port=5432 \
+            --username=postgres \
+            --dbname=postgres \
+            --no-password \
+            --format=custom \
+            --file=backup.dump
+          echo "Dump criado: $(du -sh backup.dump | cut -f1)"
+
+      - name: Compactar e criptografar
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gzip backup.dump
+          echo "$PASSPHRASE" | gpg --batch --yes --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 backup.dump.gz
+          rm backup.dump.gz
+          echo "Arquivo final: $(du -sh backup.dump.gz.gpg | cut -f1)"
+
+      - name: Publicar no Backblaze B2 (substitui backup anterior)
+        env:
+          B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
+          B2_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: |
+          DEST=":b2,account=${B2_ACCOUNT},key=${B2_KEY}:${B2_BUCKET}/backup-latest.dump.gz.gpg"
+          rclone deletefile "$DEST" --b2-hard-delete 2>/dev/null || true
+          rclone copyto backup.dump.gz.gpg "$DEST"
+          echo "Backup enviado para B2: ${B2_BUCKET}/backup-latest.dump.gz.gpg"
+
+      - name: Notificar sucesso
+        if: success()
+        run: |
+          HC="${{ secrets.HC_PING_URL }}"
+          [ -n "$HC" ] && curl -fsS "$HC" || true
+
+      - name: Notificar falha
+        if: failure()
+        run: |
+          HC="${{ secrets.HC_PING_URL }}"
+          [ -n "$HC" ] && curl -fsS "$HC/fail" || true
