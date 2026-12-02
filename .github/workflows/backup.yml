@@ -37,9 +37,13 @@ jobs:
           PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           gzip backup.dump
-          printf '%s' "$PASSPHRASE" | gpg --batch --yes --passphrase-fd 0 \
+          printf '%s' "$PASSPHRASE" > /tmp/.gpg-pass
+          chmod 600 /tmp/.gpg-pass
+          gpg --batch --yes \
+            --passphrase-file /tmp/.gpg-pass \
             --pinentry-mode loopback \
             --symmetric --cipher-algo AES256 backup.dump.gz
+          rm -f /tmp/.gpg-pass backup.dump.gz
           rm backup.dump.gz
           echo "Arquivo final: $(du -sh backup.dump.gz.gpg | cut -f1)"
 
