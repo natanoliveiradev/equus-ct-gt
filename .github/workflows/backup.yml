@@ -21,15 +21,13 @@ jobs:
         env:
           PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          # Forçar IPv4 — GitHub Actions tenta IPv6 por padrão e Supabase não roteia
-          DB_HOST=$(python3 -c "import socket; print(socket.getaddrinfo('${{ secrets.SUPABASE_DB_HOST }}', None, socket.AF_INET)[0][4][0])")
-          echo "Conectando via IPv4: $DB_HOST"
           pg_dump \
-            --host="$DB_HOST" \
+            --host="${{ secrets.SUPABASE_DB_HOST }}" \
             --port=5432 \
-            --username=postgres \
+            --username="${{ secrets.SUPABASE_DB_USER }}" \
             --dbname=postgres \
             --no-password \
+            --sslmode=require \
             --format=custom \
             --file=backup.dump
           echo "Dump criado: $(du -sh backup.dump | cut -f1)"
