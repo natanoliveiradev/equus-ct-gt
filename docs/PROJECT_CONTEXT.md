@@ -166,22 +166,28 @@ Dev (`Equus-dev/`) → testar → aprovar → propagar manualmente para `Equus-v
 
 ## G. Estado Atual do Desenvolvimento
 
-**Data:** 2026-11-29  
-**Última tarefa:** Dark mode grafite + remoção Âmbar/Terracota — commitado em dev e prod.
+**Data:** 2026-12-02
+**Última tarefa:** Pipeline de backup diário (GitHub Actions → pg_dump → GPG AES-256 → Backblaze B2) — operacional em ambos os repos de prod.
 
 **Estado dos repos:**
 - `Equus-dev/` — fonte de verdade, sem git, SW `equus-dev-18`
-- `Equus-v2/` (equus-ct) — 2 commits à frente do origin, **não pushed**
-- `Equus-v2-gt/` (equus-ct-gt) — 2 commits à frente do origin, **não pushed**
+- `Equus-v2/` (equus-ct) — sincronizado com origin/main ✅
+- `Equus-v2-gt/` (equus-ct-gt) — sincronizado com origin/main ✅
 
-**Próxima ação recomendada:** Implementar motor Freio de Ouro em UI (plano aprovado em `.claude/plans/velvet-plotting-heron.md`). Ou publicar no Netlify quando tiver crédito.
+**Funcionalidades implementadas em Equus-dev (pendentes de propagação para prod):**
+- Gestão de usuários em Configurações (admin): adicionar e excluir usuários com modal
+- Novo cargo `supervisor`: acesso total exceto Financeiro e Proprietários
+- NAV e proteção de rotas já implementados para supervisor
 
-**Publicação pendente:** `git push origin main` em ambos os repos. Não fazer sem autorização.
+**Infraestrutura de backup (prod):**
+- `.github/workflows/backup.yml` nos dois repos — roda diariamente às 3h UTC
+- Conexão via Session Pooler do Supabase (não direct connection — só tem IPv6)
+- 7 GitHub Secrets necessários por repo: `SUPABASE_DB_HOST`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD`, `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `BACKUP_PASSPHRASE`
+- Guia completo de reprodução para novos CTs na memória do Claude Code
 
-**Plano pendente:** Freio de Ouro scoring UI — `modalFOResult`, `renderFOResults`, `submitForm` case `fo-result-form`. Implementar em dev, depois propagar.
-
-**Sem migrações pendentes** no banco de dados.
+**Plano pendente:** Freio de Ouro scoring UI — `modalFOResult`, `renderFOResults`, `submitForm` case `fo-result-form`. Implementar em dev, depois propagar. Plano aprovado em `.claude/plans/velvet-plotting-heron.md`.
 
 **Riscos:**
 - pdf.js / tesseract dependem de CDN na 1ª carga (importação ABCCC requer internet)
 - Freio de Ouro: motor `calcFO` implementado mas UI não testada em browser
+- Gestão de usuários e role supervisor: implementados em dev, ainda não propagados para prod

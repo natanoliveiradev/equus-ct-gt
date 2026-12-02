@@ -4,7 +4,47 @@
 
 ---
 
-## 2026-11-29 — Dark Mode Grafite + Remoção de Temas Vermelhos/Laranja
+## 2026-12-02 — Pipeline de Backup Automático
+
+**Módulos:** Infraestrutura / DevOps
+**Status:** ✅ Operacional nos dois repos de prod
+
+### Implementado
+- **GitHub Actions cron diário (3h UTC):** pg_dump via Session Pooler Supabase → gzip → GPG AES-256 → Backblaze B2
+- **Arquivo:** `.github/workflows/backup.yml` nos repos equus-ct e equus-ct-gt
+- **Mantém 1 backup:** cada execução apaga o anterior (`backup-latest.dump.gz.gpg`)
+- **7 GitHub Secrets** configurados por repo: `SUPABASE_DB_HOST`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD`, `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `BACKUP_PASSPHRASE`
+
+### Decisões técnicas
+- Session Pooler em vez de Direct Connection (host `db.<ref>` só tem IPv6, inacessível pelo GitHub Actions)
+- SSL via `PGSSLMODE: require` env var (pg_dump v18 não aceita `--sslmode` como flag)
+- GPG via `--passphrase-file` + `--pinentry-mode loopback` (evita problemas com caracteres especiais na senha)
+- Runner efêmero: não limpar arquivos intermediários além do `/tmp/.gpg-pass`
+
+### Arquivos criados
+- `Equus-v2/.github/workflows/backup.yml`
+- `Equus-v2-gt/.github/workflows/backup.yml`
+
+---
+
+## 2026-11-29 — Gestão de Usuários + Role Supervisor
+
+**Módulos:** Configurações → Usuários
+**Status:** ✅ Implementado em Equus-dev — ⏳ pendente propagação para prod
+
+### Implementado
+- **Seção Usuários em Configurações** (visível apenas para admin): lista todos os usuários (exceto owners) com nome, cargo e @username
+- **Modal Adicionar usuário:** campos nome, username, senha, confirmar senha, cargo — validações completas, exibe código de recuperação após criação
+- **Excluir usuário:** modal de confirmação com nome/cargo; botão desabilitado para o próprio admin logado e para o último admin restante
+- **Novo cargo `supervisor`:** acesso a tudo exceto Financeiro e Proprietários; NAV filtrado; proteção de rota em `renderPage()`; mobile nav troca `financeiro` por `treinos`
+- **`ROLES_PT`** atualizado com `supervisor: 'Supervisor'`
+
+### Arquivos modificados
+- `Equus-dev/app.js` — `ROLES_PT`, `shell()`, `renderPage()`, `pageSettings()`, `modalAddUser()`, `submitForm` case `add-user-form`, `handleAction` cases `addUser`/`deleteUser`/`confirmDeleteUser`
+
+---
+
+
 
 **Módulos:** Configurações → Aparência  
 **Status:** ✅ Concluído em dev e prod (não publicado no Netlify)
