@@ -43,7 +43,8 @@ jobs:
             --passphrase-file /tmp/.gpg-pass \
             --pinentry-mode loopback \
             --symmetric --cipher-algo AES256 backup.dump.gz
-          rm -f /tmp/.gpg-pass backup.dump.gz
+          rm -f /tmp/.gpg-pass
+          rm -f backup.dump.gz 2>/dev/null || true
           rm backup.dump.gz
           echo "Arquivo final: $(du -sh backup.dump.gz.gpg | cut -f1)"
 
